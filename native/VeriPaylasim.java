@@ -21,9 +21,11 @@ import java.security.MessageDigest;
 public class VeriPaylasim extends ContentProvider {
 
     private static final String ANAHTAR = "__ANAHTAR__";
-    private static final java.util.List<String> IZINLI_PAKETLER = java.util.Arrays.asList(
-            "com.deenizacar.siparishazirlama", "com.deenizacar.teslimformu");
-    private static final String IZINLI_IMZA = "4db5cfa222c17a7caa36075d7bbadf88c565e8a84722507234d071ed6d8ababf";
+    // { paket adı, imza sertifikasının SHA-256 parmak izi }
+    private static final String[][] IZINLILER = {
+            { "com.deenizacar.siparishazirlama", "4db5cfa222c17a7caa36075d7bbadf88c565e8a84722507234d071ed6d8ababf" },
+            { "com.deenizacar.teslimformu", "44e107214752bf56f3bc7026aaee16eafa93d0ed132f62922373fb7d9f00c52f" },
+    };
 
     @Override
     public boolean onCreate() { return true; }
@@ -40,7 +42,10 @@ public class VeriPaylasim extends ContentProvider {
 
     private boolean izinliMi() {
         String paket = getCallingPackage();
-        if (paket == null || !IZINLI_PAKETLER.contains(paket)) return false;
+        if (paket == null) return false;
+        String beklenen = null;
+        for (String[] iz : IZINLILER) if (iz[0].equals(paket)) beklenen = iz[1];
+        if (beklenen == null) return false;
         try {
             PackageManager pm = getContext().getPackageManager();
             Signature[] imzalar;
@@ -55,7 +60,7 @@ public class VeriPaylasim extends ContentProvider {
                 byte[] d = MessageDigest.getInstance("SHA-256").digest(s.toByteArray());
                 StringBuilder hex = new StringBuilder();
                 for (byte x : d) hex.append(String.format("%02x", x));
-                if (IZINLI_IMZA.equals(hex.toString())) return true;
+                if (beklenen.equals(hex.toString())) return true;
             }
         } catch (Exception e) {
             return false;
