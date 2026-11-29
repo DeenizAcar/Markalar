@@ -23,5 +23,8 @@ if (!x.includes('.VeriPaylasim')) {
 if (!x.includes('com.deenizacar.siparishazirlama')) {
   x = x.replace(/(\r?\n[ \t]*)<application/, '$1<queries>$1    <package android:name="com.deenizacar.siparishazirlama" />$1</queries>$1<application');
 }
+if (!x.includes('com.deenizacar.teslimformu')) {
+  x = x.replace(/(\r?\n[ \t]*)<\/queries>/, '$1    <package android:name="com.deenizacar.teslimformu" />$1</queries>');
+}
 writeFileSync(mf, x);
 console.log('Veri paylaşımı eklendi: ' + hedef);

@@ -14,14 +14,15 @@ import android.os.Bundle;
 import java.security.MessageDigest;
 
 /**
- * Bu uygulamanın verilerini Sipariş Hazırlama uygulamasıyla paylaşır.
- * Sadece Sipariş Hazırlama okuyabilir: çağıranın paket adı ve imza parmak izi kontrol edilir.
+ * Bu uygulamanın verilerini Sipariş Hazırlama ve Teslim Formu uygulamalarıyla paylaşır.
+ * Sadece bu uygulamalar okuyabilir: çağıranın paket adı ve imza parmak izi kontrol edilir.
  * Veri, uygulamanın JS tarafında Capacitor Preferences'a ("CapacitorStorage") yazdığı JSON'dur.
  */
 public class VeriPaylasim extends ContentProvider {
 
     private static final String ANAHTAR = "__ANAHTAR__";
-    private static final String IZINLI_PAKET = "com.deenizacar.siparishazirlama";
+    private static final java.util.List<String> IZINLI_PAKETLER = java.util.Arrays.asList(
+            "com.deenizacar.siparishazirlama", "com.deenizacar.teslimformu");
     private static final String IZINLI_IMZA = "4db5cfa222c17a7caa36075d7bbadf88c565e8a84722507234d071ed6d8ababf";
 
     @Override
@@ -39,7 +40,7 @@ public class VeriPaylasim extends ContentProvider {
 
     private boolean izinliMi() {
         String paket = getCallingPackage();
-        if (!IZINLI_PAKET.equals(paket)) return false;
+        if (paket == null || !IZINLI_PAKETLER.contains(paket)) return false;
         try {
             PackageManager pm = getContext().getPackageManager();
             Signature[] imzalar;
